@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BookBuilder{% endblock %}</title>
+
+  <style>
+    :root{
+      --bg:#f4f7f6;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#e5e7eb;
+
+      --accent:#0f766e;         /* зелёный */
+      --accent2:#115e59;
+      --accent-soft:#e6f4f1;
+
+      --shadow: 0 18px 40px rgba(2, 8, 23, .08);
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a{ color:inherit; text-decoration:none; }
+    a:hover{ opacity:.9; }
+
+    .navbar{
+      position:sticky; top:0; z-index:50;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .navbar-inner{
+      max-width: 1200px;
+      margin:0 auto;
+      padding: .9rem 1rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+    }
+    .logo{
+      font-weight:800;
+      letter-spacing:.04em;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+    }
+    .logo-badge{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px var(--accent-soft);
+    }
+    .navlink{
+      padding:.5rem .8rem;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color: var(--accent2);
+      font-weight:600;
+    }
+
+    .page{
+      max-width:1200px;
+      margin: 1.2rem auto;
+      padding: 0 1rem 2.5rem;
+    }
+
+    /* ====== LAYOUT ====== */
+    .layout{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1rem;
+      align-items:start;
+    }
+
+    /* sidebar */
+    .sidebar{
+      position: sticky;
+      top: 74px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff, #fbfffe);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .sidebar-header{
+      padding: 1rem 1rem .8rem;
+      background: var(--accent);
+      color:#fff;
+    }
+    .sidebar-title{
+      font-weight:800;
+      font-size: 1rem;
+      line-height:1.2;
+      margin:0 0 .35rem;
+    }
+    .sidebar-sub{
+      margin:0;
+      opacity:.9;
+      font-size:.9rem;
+    }
+
+    .toc{
+      padding: .7rem;
+      display:flex;
+      flex-direction:column;
+      gap:.35rem;
+    }
+    .toc a{
+      display:flex;
+      gap:.6rem;
+      align-items:center;
+      padding: .65rem .7rem;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: var(--accent2);
+      font-weight: 600;
+      background: transparent;
+    }
+    .toc a:hover{
+      background: var(--accent-soft);
+      border-color: #c7ece5;
+    }
+    .toc a.active{
+      background: var(--accent);
+      color:#fff;
+    }
+    .toc-num{
+      min-width: 22px;
+      height:22px;
+      border-radius: 8px;
+      display:grid;
+      place-items:center;
+      font-size:.8rem;
+      background: #e2f2ef;
+      color: var(--accent2);
+    }
+    .toc a.active .toc-num{
+      background: rgba(255,255,255,.22);
+      color:#fff;
+    }
+
+    /* content card */
+    .card{
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
+    }
+
+    .breadcrumb{
+      font-size: .9rem;
+      color: var(--muted);
+      margin-bottom: .7rem;
+    }
+    .breadcrumb a{ color: var(--muted); }
+    .breadcrumb span{ margin: 0 .3rem; }
+
+    .page-title{
+      font-size: 1.8rem;
+      margin: 0 0 .35rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .muted{ color: var(--muted); }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      padding:.25rem .6rem;
+      border-radius:999px;
+      background: var(--accent-soft);
+      color: var(--accent2);
+      font-weight:700;
+      font-size:.8rem;
+      border: 1px solid #c7ece5;
+    }
+
+    .chapter-content{
+      margin-top: 1rem;
+      line-height: 1.75;
+      font-size: 1.05rem;
+    }
+    .chapter-content img{
+      max-width:100%;
+      height:auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .chapter-content blockquote{
+      margin: 1rem 0;
+      padding: .9rem 1rem;
+      border-left: 4px solid var(--accent);
+      background: #f7fffd;
+      border-radius: 12px;
+      color: #0b3b37;
+    }
+
+    /* ===== Mobile TOC ===== */
+    .toc-mobile{
+      display:none;
+      margin-bottom: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background:#fff;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .toc-mobile summary{
+      cursor:pointer;
+      list-style:none;
+      padding: .9rem 1rem;
+      font-weight:800;
+      color: var(--accent2);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .toc-mobile summary::-webkit-details-marker{ display:none; }
+    .toc-mobile-body{
+      padding: .7rem;
+      border-top:1px solid var(--border);
+      display:flex;
+      flex-direction:column;
+      gap:.35rem;
+    }
+    .toc-mobile-body a{
+      padding: .7rem .8rem;
+      border-radius: 12px;
+      background: #f7fffd;
+      border: 1px solid #d7f2ee;
+      color: var(--accent2);
+      font-weight:700;
+    }
+    .toc-mobile-body a.active{
+      background: var(--accent);
+      border-color: var(--accent);
+      color:#fff;
+    }
+
+    /* Adaptive */
+    @media (max-width: 900px){
+      .layout{ grid-template-columns: 1fr; }
+      .sidebar{ display:none; }
+      .toc-mobile{ display:block; }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="logo">
+        <span class="logo-badge"></span>
+        BookBuilder
+      </div>
+      <nav>
+        <a class="navlink" href="{% url 'book_list' %}">Все книги</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block page %}{% endblock %}
+  </main>
+</body>
+</html>

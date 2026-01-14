@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block page %}
+  <div class="layout">
+
+    <!-- sidebar desktop -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h3 class="sidebar-title">Содержание</h3>
+        <p class="sidebar-sub">{{ book.title }}</p>
+      </div>
+
+      <nav class="toc">
+        {% for ch in chapters %}
+          <a href="{% url 'chapter_detail' ch.id %}">
+            <span class="toc-num">{{ forloop.counter }}</span>
+            <span>{{ ch.title }}</span>
+          </a>
+        {% empty %}
+          <div class="muted" style="padding:.8rem;">Глав пока нет</div>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <!-- content -->
+    <section>
+      <!-- mobile toc -->
+      <details class="toc-mobile">
+        <summary>Содержание <span>▾</span></summary>
+        <div class="toc-mobile-body">
+          {% for ch in chapters %}
+            <a href="{% url 'chapter_detail' ch.id %}">{{ forloop.counter }}. {{ ch.title }}</a>
+          {% empty %}
+            <div class="muted" style="padding:.4rem .2rem;">Глав пока нет</div>
+          {% endfor %}
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="breadcrumb">
+          <a href="{% url 'book_list' %}">Книги</a> <span>›</span>
+          <span>{{ book.title }}</span>
+        </div>
+
+        <h1 class="page-title">{{ book.title }}</h1>
+        {% if book.author %}<p class="muted">Автор: {{ book.author }}</p>{% endif %}
+
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:1rem;">
+          {% if book.cover %}
+            <img src="{{ book.cover.url }}" alt="{{ book.title }}"
+                 style="width:240px; max-width:100%; border-radius:14px; border:1px solid var(--border);">
+          {% endif %}
+
+          <div style="flex:1; min-width:240px;">
+            {% if book.description %}
+              <p style="margin:0; line-height:1.7;">{{ book.description }}</p>
+            {% else %}
+              <p class="muted" style="margin:0;">Описание не добавлено.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}

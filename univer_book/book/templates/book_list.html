@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Книги{% endblock %}
+
+{% block page %}
+  <div class="card">
+    <h1 class="page-title">Книги</h1>
+    <p class="muted">Выбери книгу, чтобы открыть содержание и главы.</p>
+
+    <style>
+      .books-grid{
+        display:grid;
+        gap: 1rem;
+        grid-template-columns: 1fr; /* мобилка */
+        margin-top: 1rem;
+      }
+      @media (min-width: 640px){
+        .books-grid{ grid-template-columns: 1fr 1fr; } /* ✅ ровно 2 книги в ряд */
+      }
+      .book-card{
+        border:1px solid var(--border);
+        border-radius: var(--radius);
+        overflow:hidden;
+        background:#fff;
+        box-shadow: 0 10px 24px rgba(2,8,23,.06);
+        transition: transform .12s ease;
+      }
+      .book-card:hover{ transform: translateY(-2px); }
+      .book-cover{
+        width:100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        display:block;
+        background:#e5e7eb;
+      }
+      .book-body{
+        padding: 1rem;
+      }
+      .book-title{
+        font-size: 1.1rem;
+        margin: 0 0 .25rem;
+        font-weight: 900;
+        color: var(--accent2);
+      }
+    </style>
+
+    <div class="books-grid">
+      {% for book in books %}
+        <article class="book-card">
+          <a href="{% url 'book_detail' book.id %}">
+            {% if book.cover %}
+              <img class="book-cover" src="{{ book.cover.url }}" alt="{{ book.title }}">
+            {% else %}
+              <div class="book-cover"></div>
+            {% endif %}
+          </a>
+          <div class="book-body">
+            <a href="{% url 'book_detail' book.id %}">
+              <h2 class="book-title">{{ book.title }}</h2>
+            </a>
+            {% if book.author %}
+              <div class="muted">{{ book.author }}</div>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted">Пока нет книг.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

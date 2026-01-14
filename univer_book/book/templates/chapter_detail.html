@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter.title }} — {{ chapter.book.title }}{% endblock %}
+
+{% block page %}
+  <div class="layout">
+
+    <!-- sidebar desktop -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h3 class="sidebar-title">Содержание</h3>
+        <p class="sidebar-sub">{{ chapter.book.title }}</p>
+      </div>
+
+      <nav class="toc">
+        {% for ch in chapter.book.chapters.all %}
+          <a href="{% url 'chapter_detail' ch.id %}" class="{% if ch.id == chapter.id %}active{% endif %}">
+            <span class="toc-num">{{ forloop.counter }}</span>
+            <span>{{ ch.title }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <!-- content -->
+    <section>
+      <!-- mobile toc -->
+      <details class="toc-mobile">
+        <summary>Содержание <span>▾</span></summary>
+        <div class="toc-mobile-body">
+          {% for ch in chapter.book.chapters.all %}
+            <a href="{% url 'chapter_detail' ch.id %}" class="{% if ch.id == chapter.id %}active{% endif %}">
+              {{ forloop.counter }}. {{ ch.title }}
+            </a>
+          {% endfor %}
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="breadcrumb">
+          <a href="{% url 'book_list' %}">Книги</a> <span>›</span>
+          <a href="{% url 'book_detail' chapter.book.id %}">{{ chapter.book.title }}</a> <span>›</span>
+          <span>{{ chapter.title }}</span>
+        </div>
+
+        <span class="pill">Глава {{ chapter.order }}</span>
+        <h1 class="page-title" style="margin-top:.7rem;">{{ chapter.title }}</h1>
+
+        <div class="chapter-content">
+          {% for element in chapter.elements.all %}
+            <div class="book-element">
+              {{ element.content|safe }}
+            </div>
+          {% empty %}
+            <p class="muted">Контент главы пока не добавлен.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+  </div>
+{% endblock %}
