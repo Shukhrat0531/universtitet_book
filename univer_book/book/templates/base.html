@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}BookBuilder{% endblock %}</title>
+  {% load i18n %}
 
   <style>
     :root{
@@ -76,8 +77,8 @@
     /* ====== LAYOUT ====== */
     .layout{
       display:grid;
-      grid-template-columns: 320px 1fr;
-      gap: 1rem;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
       align-items:start;
     }
 
@@ -198,12 +199,39 @@
       border: 1px solid var(--border);
     }
     .chapter-content blockquote{
-      margin: 1rem 0;
-      padding: .9rem 1rem;
+      margin: 1.2rem 0;
+      padding: 1rem 1.2rem;
       border-left: 4px solid var(--accent);
-      background: #f7fffd;
-      border-radius: 12px;
-      color: #0b3b37;
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    
+    .lang-form {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lang-form select {
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      font-size: 0.9rem;
+      outline: none;
+      color: var(--text);
+    }
+    .lang-form button {
+      padding: 0.3rem 0.8rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-form button:hover {
+      background: var(--accent2);
     }
 
     /* ===== Mobile TOC ===== */
@@ -266,8 +294,23 @@
         <span class="logo-badge"></span>
         BookBuilder
       </div>
-      <nav>
+      <nav style="display:flex; align-items:center; gap:1.5rem;">
         <a class="navlink" href="{% url 'book_list' %}">Все книги</a>
+        
+        <form action="{% url 'set_language' %}" method="post" class="lang-form">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ redirect_to }}" />
+          <select name="language" onchange="this.form.submit()">
+            {% get_current_language as LANGUAGE_CODE %}
+            {% get_available_languages as LANGUAGES %}
+            {% get_language_info_list for LANGUAGES as languages %}
+            {% for language in languages %}
+              <option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>
+                {{ language.name_local|title }}
+              </option>
+            {% endfor %}
+          </select>
+        </form>
       </nav>
     </div>
   </header>

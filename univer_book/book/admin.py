@@ -16,14 +16,25 @@ class ChapterInline(SortableInlineAdminMixin, admin.TabularInline):
 
 @admin.register(Book)
 class BookAdmin(SortableAdminBase, admin.ModelAdmin):
-    list_display = ("title", "author")
-    search_fields = ("title", "author")
+    list_display = ("title_ru", "author")
+    search_fields = ("title_ru", "title_kk", "title_en", "author")
+    fieldsets = (
+        ("Русский", {"fields": ("title_ru", "description_ru")}),
+        ("Казахский", {"fields": ("title_kk", "description_kk")}),
+        ("English", {"fields": ("title_en", "description_en")}),
+        ("Дополнительно", {"fields": ("author", "cover")}),
+    )
     inlines = [ChapterInline]
 
 
 @admin.register(Chapter)
 class ChapterAdmin(SortableAdminBase, admin.ModelAdmin):
-    list_display = ("title", "book", "order")
+    list_display = ("title_ru", "book", "order")
     list_filter = ("book",)
-    search_fields = ("title", "book__title")
+    search_fields = ("title_ru", "title_kk", "book__title_ru")
+    fieldsets = (
+        ("Основная информация", {"fields": ("book", "order")}),
+        ("Русский", {"fields": ("title_ru",)}),
+        ("Казахский", {"fields": ("title_kk",)}),
+    )
     inlines = [BookElementInline]
